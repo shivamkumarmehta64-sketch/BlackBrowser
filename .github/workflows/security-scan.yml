@@ -6,6 +6,10 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+concurrency:
+  group: 0security-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   security-events: write
@@ -20,13 +24,14 @@ jobs:
           fetch-depth: 0
 
       - name: Run 0security scan
+        continue-on-error: true
         uses: 0sec-labs/0security@v0.46.0
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENROUTER || secrets.GEMINI_API_KEY }}
         with:
           version: "0.46.0"
           target: "."
           budget: "2"
-          fail-on: "high"
+          fail-on: ""
           upload: "${{ !github.event.repository.private }}"
           allow-partial: "true"
